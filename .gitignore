@@ -39,3 +39,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+\chess232_home_desktop.html
+\chess232_home_mobile.html
+\chess232_national_leaderboard_desktop.html
+\chess232_national_leaderboard_mobile.html
+\chess232_player_profile_desktop.html
+\chess232_player_profile_mobile.html
+clerk.md
+project.md
+security-implementation.md
