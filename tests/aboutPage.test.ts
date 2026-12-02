@@ -182,4 +182,43 @@ describe("AboutPage editorial content, anchors, and CSS contract", () => {
       "grid-template-columns: minmax(0, 1fr) auto"
     );
   });
+
+  it("keeps AboutWorkflowSection heading-led with semantic list/code markup and aligned container-responsive cards", () => {
+    const workflowSectionComponentPath = path.resolve(
+      process.cwd(),
+      "features/about/components/AboutWorkflowSection.tsx"
+    );
+    const workflowSectionSource = readFileSync(
+      workflowSectionComponentPath,
+      "utf8"
+    );
+    const aboutStylesheetPath = path.resolve(
+      process.cwd(),
+      "features/about/components/AboutPage.css"
+    );
+    const aboutStylesheetContent = readFileSync(aboutStylesheetPath, "utf8");
+
+    expect(workflowSectionSource).toContain('id="how-it-works"');
+    expect(workflowSectionSource).toContain(
+      'aria-labelledby="about-workflow-heading"'
+    );
+    expect(workflowSectionSource).not.toContain("about-section-kicker");
+    expect(workflowSectionSource).toContain('<ol role="list"');
+    expect(workflowSectionSource).toContain(
+      '<code className="about-verification-code-token">'
+    );
+    expect(workflowSectionSource).not.toContain(
+      'aria-label="Example verification code format CHESS232-8K4M2P"'
+    );
+    expect(aboutStylesheetContent).toContain(
+      "container: about-workflow / inline-size"
+    );
+    expect(aboutStylesheetContent).toContain(
+      "@container about-workflow (inline-size >= 38rem)"
+    );
+    expect(aboutStylesheetContent).toContain(
+      "@container about-workflow (inline-size >= 67rem)"
+    );
+    expect(aboutStylesheetContent).not.toContain(".about-workflow-card:hover");
+  });
 });
