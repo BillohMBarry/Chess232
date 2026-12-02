@@ -125,11 +125,22 @@
     @apply font-sans;
     background-color: var(--background);
     color: var(--foreground);
-    scroll-padding-top: 5.5rem;
+    scroll-padding-top: 6rem;
+    caret-color: var(--primary);
   }
 
   body {
     @apply bg-background text-foreground font-body antialiased;
+  }
+
+  ::selection {
+    background-color: var(--primary-container);
+    color: var(--on-primary-container);
+  }
+
+  :focus-visible {
+    scroll-margin-block-start: 6.5rem;
+    scroll-margin-block-end: 2rem;
   }
 
   button:not(:disabled),
@@ -269,5 +280,12 @@
   .duration-surface-enter {
     transition-duration: 200ms;
     transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .duration-state-change,
+    .duration-surface-enter {
+      transition-duration: 0.01ms;
+    }
   }
 }
