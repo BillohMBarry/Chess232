@@ -18,6 +18,37 @@ import { formatChesscomHandle } from "@/lib/format/formatPlayerDisplay";
 import { PlayerProfileHeaderCard } from "@/features/players/components/PlayerProfileHeaderCard";
 import { PlayerProfileAnalyticsSection } from "@/features/players/components/PlayerProfileAnalyticsSection";
 import { RecentImportedGamesSection } from "@/features/players/components/RecentImportedGamesSection";
+import {
+  createPageSocialMetadata,
+  NO_INDEX_ROBOTS_METADATA,
+} from "@/lib/seo/siteMetadata";
+import type { PlayerProfileData } from "@/types/player";
+
+function buildPlayerShareDescription(profileData: PlayerProfileData): string {
+  const { fullName } = profileData.player;
+  const rapidRating = profileData.ratingsByTimeControl.rapid;
+  const blitzRating = profileData.ratingsByTimeControl.blitz;
+
+  const ratingSummarySegments: string[] = [];
+  if (rapidRating.currentRating !== null) {
+    const rapidRankText =
+      rapidRating.nationalRank !== null
+        ? ` (#${rapidRating.nationalRank} Sierra Leone)`
+        : "";
+    ratingSummarySegments.push(
+      `Rapid ${Math.round(rapidRating.currentRating)}${rapidRankText}`
+    );
+  }
+  if (blitzRating.currentRating !== null) {
+    ratingSummarySegments.push(`Blitz ${Math.round(blitzRating.currentRating)}`);
+  }
+
+  if (ratingSummarySegments.length > 0) {
+    return `${fullName} on Chess232 — ${ratingSummarySegments.join(" • ")}. View Chess.com rating progression, national rankings, and recent games.`;
+  }
+
+  return `${fullName}'s Chess.com Rapid, Blitz, and Bullet ratings, Sierra Leone national rankings, rating progression, and recent games on Chess232.`;
+}
 
 export async function generateMetadata({
   params,
@@ -28,16 +59,22 @@ export async function generateMetadata({
   );
 
   if (!profileData) {
-    return { title: "Player Not Found" };
+    return {
+      title: "Player Not Found",
+      robots: NO_INDEX_ROBOTS_METADATA,
+    };
   }
 
-  const { fullName, chesscomDisplayUsername } = profileData.player;
+  const { fullName, chesscomDisplayUsername, chesscomUsername } =
+    profileData.player;
   const chesscomHandle = formatChesscomHandle(chesscomDisplayUsername);
 
-  return {
+  return createPageSocialMetadata({
     title: `${fullName} (${chesscomHandle})`,
-    description: `${fullName}'s Chess.com Rapid, Blitz, and Bullet ratings, Sierra Leone national rankings, rating progression, and recent games on Chess232.`,
-  };
+    description: buildPlayerShareDescription(profileData),
+    canonicalPath: `/players/${encodeURIComponent(chesscomUsername)}`,
+    openGraphType: "profile",
+  });
 }
 
 function PlayerProfileSkeleton() {

@@ -46,6 +46,64 @@ export function getChesscomUserAgentHeader(): string {
     : "Chess232/1.0 (contact@chess232.sl)";
 }
 
+const DEFAULT_LOCAL_APPLICATION_URL = "http://localhost:3000";
+
+function parseNormalizedApplicationUrl(
+  rawUrlValue: string | undefined,
+  defaultProtocol: "http" | "https" = "https"
+): URL | null {
+  if (!rawUrlValue) {
+    return null;
+  }
+
+  const trimmedUrlValue = rawUrlValue.trim();
+  if (trimmedUrlValue.length === 0) {
+    return null;
+  }
+
+  const candidateUrlString = /^https?:\/\//i.test(trimmedUrlValue)
+    ? trimmedUrlValue
+    : `${defaultProtocol}://${trimmedUrlValue}`;
+
+  try {
+    const parsedUrl = new URL(candidateUrlString);
+    if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+      return null;
+    }
+
+    return new URL(parsedUrl.origin);
+  } catch {
+    return null;
+  }
+}
+
+export function getApplicationMetadataBaseUrl(): URL {
+  const configuredPublicAppUrl = parseNormalizedApplicationUrl(
+    process.env.NEXT_PUBLIC_APP_URL
+  );
+  if (configuredPublicAppUrl) {
+    return configuredPublicAppUrl;
+  }
+
+  const vercelProductionUrl = parseNormalizedApplicationUrl(
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+    "https"
+  );
+  if (vercelProductionUrl) {
+    return vercelProductionUrl;
+  }
+
+  const vercelDeploymentUrl = parseNormalizedApplicationUrl(
+    process.env.VERCEL_URL,
+    "https"
+  );
+  if (vercelDeploymentUrl) {
+    return vercelDeploymentUrl;
+  }
+
+  return new URL(DEFAULT_LOCAL_APPLICATION_URL);
+}
+
 export function getAllowedApplicationOrigins(): string[] {
   const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
   const originList = ["http://localhost:3000", "http://127.0.0.1:3000"];

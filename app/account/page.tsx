@@ -13,11 +13,13 @@ import { getAuthenticatedPlayerContext } from "@/lib/data/currentPlayerQuery";
 import { AccountProfileForm } from "@/features/account/components/AccountProfileForm";
 import { ManualSyncActionCard } from "@/features/account/components/ManualSyncActionCard";
 import { SignedOutAccountRedirect } from "@/features/account/components/SignedOutAccountRedirect";
+import { NO_INDEX_ROBOTS_METADATA } from "@/lib/seo/siteMetadata";
 
 export const metadata: Metadata = {
   title: "My Account",
   description:
     "Manage your Chess232 community profile and refresh your Chess.com ratings.",
+  robots: NO_INDEX_ROBOTS_METADATA,
 };
 
 function AccountPageSkeleton() {

@@ -8,9 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { isClerkClientConfigured } from "@/lib/config/environment";
+import { NO_INDEX_ROBOTS_METADATA } from "@/lib/seo/siteMetadata";
 
 export const metadata: Metadata = {
   title: "Sign In",
+  robots: NO_INDEX_ROBOTS_METADATA,
 };
 
 function SignInWidget() {

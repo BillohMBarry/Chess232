@@ -5,13 +5,15 @@ import { AboutWorkflowSection } from "@/features/about/components/AboutWorkflowS
 import { AboutRankingsSection } from "@/features/about/components/AboutRankingsSection";
 import { AboutGuidelinesAndFaqSection } from "@/features/about/components/AboutGuidelinesAndFaqSection";
 import { AboutClosingCallout } from "@/features/about/components/AboutClosingCallout";
+import { createPageSocialMetadata } from "@/lib/seo/siteMetadata";
 import "@/features/about/components/AboutPage.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageSocialMetadata({
   title: "About Salone Chess",
   description:
     "Discover the story behind Chess232 (+232), how Sierra Leone's Rapid, Blitz, and Bullet leaderboards sync via the Chess.com Published Data API, and our community guidelines.",
-};
+  canonicalPath: "/about",
+});
 
 export default function AboutPage() {
   return (

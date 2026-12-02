@@ -12,12 +12,14 @@ import { LeaderboardDesktopTable } from "@/features/leaderboard/components/Leade
 import { LeaderboardMobileList } from "@/features/leaderboard/components/LeaderboardMobileList";
 import { LeaderboardPagination } from "@/features/leaderboard/components/LeaderboardPagination";
 import { LeaderboardDataSourceNotice } from "@/features/leaderboard/components/LeaderboardDataSourceNotice";
+import { createPageSocialMetadata } from "@/lib/seo/siteMetadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageSocialMetadata({
   title: "National Rankings",
   description:
-    "Official Sierra Leone Chess.com Rapid, Blitz, and Bullet national rankings for local and diaspora players.",
-};
+    "Community-verified Sierra Leone Chess.com Rapid, Blitz, and Bullet national rankings for local and diaspora players.",
+  canonicalPath: "/leaderboard",
+});
 
 function LeaderboardContentSkeleton() {
   return (

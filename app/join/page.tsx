@@ -14,12 +14,14 @@ import {
 import { getAuthenticatedPlayerContext } from "@/lib/data/currentPlayerQuery";
 import { JoinCommunityWizard } from "@/features/verification/components/JoinCommunityWizard";
 import type { VerificationChallengeClientPayload } from "@/lib/verification/verificationTiming";
+import { createPageSocialMetadata } from "@/lib/seo/siteMetadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageSocialMetadata({
   title: "Join the Sierra Leone Chess Community",
   description:
     "Verify your Chess.com username in minutes and join Sierra Leone's national Rapid, Blitz, and Bullet leaderboards.",
-};
+  canonicalPath: "/join",
+});
 
 function JoinFlowSkeleton() {
   return (

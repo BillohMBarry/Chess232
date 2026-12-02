@@ -4,12 +4,14 @@ import { Calendar, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PageContainer } from "@/components/layout/PageContainer";
+import { createPageSocialMetadata } from "@/lib/seo/siteMetadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageSocialMetadata({
   title: "Tournaments",
   description:
     "Sierra Leone community chess tournaments and monthly honors coming in Phase 2 of Chess232.",
-};
+  canonicalPath: "/tournaments",
+});
 
 export default function TournamentsPage() {
   return (

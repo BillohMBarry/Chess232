@@ -4,12 +4,14 @@ import { Button } from "@/components/ui/button";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { getFeaturedLeaderboardByTimeControl } from "@/lib/data/leaderboardQueries";
 import { PlayersDirectoryGrid } from "@/features/players/components/PlayersDirectoryGrid";
+import { createPageSocialMetadata } from "@/lib/seo/siteMetadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageSocialMetadata({
   title: "Sierra Leone Chess Players",
   description:
     "Discover verified Sierra Leonean chess players competing on Chess.com from Freetown, Bo, Kenema, Makeni, and the global diaspora.",
-};
+  canonicalPath: "/players",
+});
 
 export default async function PlayersDirectoryPage() {
   const { entries: verifiedRapidPlayers } =
