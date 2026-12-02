@@ -87,8 +87,8 @@ export function AboutRankingsSection() {
             </article>
           ))}
         </div>
-
-        <div className="about-phase-two-strip">
+          
+        {/* <div className="about-phase-two-strip">
           <div className="about-phase-two-icon" aria-hidden="true">
             <Trophy className="size-4" />
           </div>
@@ -102,7 +102,7 @@ export function AboutRankingsSection() {
               Preview Tournaments
             </Link>
           </p>
-        </div>
+        </div> */}
       </PageContainer>
     </section>
   );

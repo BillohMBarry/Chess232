@@ -238,15 +238,15 @@ export const ABOUT_FREQUENTLY_ASKED_QUESTIONS: readonly AboutFrequentlyAskedQues
       answer:
         "Never. Chess232 only reads publicly available profile, rating, and game archive endpoints from Chess.com's Published Data API. Your Chess.com credentials remain strictly with Chess.com.",
     },
-    {
-      identifier: "upcoming-tournaments-roadmap",
-      question:
-        "Will Chess232 host Sierra Leone tournaments and monthly player awards?",
-      answer:
-        "Yes. Community online arenas, Swiss championships, and Players of the Month honors (Highest Rated, Most Improved, Most Active, Best Winning Streak, and Rising Player) are planned for Phase 2—and verifying your handle now qualifies you automatically.",
-      relatedLinkHref: "/tournaments",
-      relatedLinkLabel: "Explore Phase 2 Tournaments",
-    },
+    // {
+    //   identifier: "upcoming-tournaments-roadmap",
+    //   question:
+    //     "Will Chess232 host Sierra Leone tournaments and monthly player awards?",
+    //   answer:
+    //     "Yes. Community online arenas, Swiss championships, and Players of the Month honors (Highest Rated, Most Improved, Most Active, Best Winning Streak, and Rising Player) are planned for Phase 2—and verifying your handle now qualifies you automatically.",
+    //   relatedLinkHref: "/tournaments",
+    //   relatedLinkLabel: "Explore Phase 2 Tournaments",
+    // },
   ] as const;
 
 export function buildAboutCommunityDossierMetrics(
