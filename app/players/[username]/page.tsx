@@ -1,6 +1,8 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Info } from "lucide-react";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -12,22 +14,82 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { getPlayerProfileByUsername } from "@/lib/data/playerProfileQueries";
+import { formatChesscomHandle } from "@/lib/format/formatPlayerDisplay";
 import { PlayerProfileHeaderCard } from "@/features/players/components/PlayerProfileHeaderCard";
 import { PlayerProfileAnalyticsSection } from "@/features/players/components/PlayerProfileAnalyticsSection";
 import { RecentImportedGamesSection } from "@/features/players/components/RecentImportedGamesSection";
 
+export async function generateMetadata({
+  params,
+}: PageProps<"/players/[username]">): Promise<Metadata> {
+  const { username } = await params;
+  const profileData = await getPlayerProfileByUsername(
+    decodeURIComponent(username)
+  );
+
+  if (!profileData) {
+    return { title: "Player Not Found" };
+  }
+
+  const { fullName, chesscomDisplayUsername } = profileData.player;
+  const chesscomHandle = formatChesscomHandle(chesscomDisplayUsername);
+
+  return {
+    title: `${fullName} (${chesscomHandle})`,
+    description: `${fullName}'s Chess.com Rapid, Blitz, and Bullet ratings, Sierra Leone national rankings, rating progression, and recent games on Chess232.`,
+  };
+}
+
 function PlayerProfileSkeleton() {
   return (
-    <div className="flex flex-col gap-6">
-      <Skeleton className="h-5 w-48 bg-surface-container-high" />
-      <Skeleton className="h-36 w-full rounded-[8px] bg-surface-container-high" />
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Skeleton className="h-36 rounded-[8px] bg-surface-container-high" />
-        <Skeleton className="h-36 rounded-[8px] bg-surface-container-high" />
-        <Skeleton className="h-36 rounded-[8px] bg-surface-container-high" />
+    <div
+      role="status"
+      aria-busy="true"
+      className="flex flex-col gap-6 md:gap-8"
+    >
+      <span className="sr-only">Loading player profile…</span>
+
+      <Skeleton className="h-[18px] w-44 rounded-[4px] bg-surface-container-high" />
+
+      <div className="bg-surface-container border border-outline-variant rounded-[8px] p-5 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 md:gap-8">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4 md:gap-6">
+          <Skeleton className="size-16 md:size-24 rounded-full bg-surface-container-high" />
+          <div className="flex flex-col gap-3">
+            <Skeleton className="h-8 md:h-10 w-56 md:w-72 rounded-[4px] bg-surface-container-high" />
+            <Skeleton className="h-4 w-64 md:w-96 rounded-[4px] bg-surface-container-high" />
+          </div>
+        </div>
+        <Skeleton className="h-10 w-full sm:w-44 rounded-[6px] bg-surface-container-high" />
       </div>
-      <Skeleton className="h-64 w-full rounded-[8px] bg-surface-container-high" />
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-6">
+        <Skeleton className="h-24 md:h-36 rounded-[8px] bg-surface-container-high" />
+        <Skeleton className="h-24 md:h-36 rounded-[8px] bg-surface-container-high" />
+        <Skeleton className="h-24 md:h-36 rounded-[8px] bg-surface-container-high" />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-6">
+        <Skeleton className="lg:col-span-8 h-72 md:h-80 rounded-[8px] bg-surface-container-high" />
+        <Skeleton className="lg:col-span-4 h-64 md:h-80 rounded-[8px] bg-surface-container-high" />
+      </div>
+
+      <div className="flex flex-col gap-3 md:gap-4">
+        <Skeleton className="h-7 w-52 rounded-[4px] bg-surface-container-high" />
+        <Skeleton className="h-64 w-full rounded-[8px] bg-surface-container-high" />
+      </div>
     </div>
+  );
+}
+
+function SampleProfileDataNotice() {
+  return (
+    <p className="flex items-start gap-2.5 rounded-[8px] border border-outline-variant bg-surface-container-high px-4 py-3.5 font-body type-body-sm text-on-surface-variant">
+      <Info className="size-4 mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+      <span>
+        This is an illustrative sample profile. Real verified player data
+        appears once Supabase environment credentials are configured.
+      </span>
+    </p>
   );
 }
 
@@ -46,20 +108,20 @@ async function PlayerProfileContent({
   return (
     <>
       <Breadcrumb>
-        <BreadcrumbList>
+        <BreadcrumbList className="gap-1 text-on-surface-variant">
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
               <Link
-                href="/leaderboard"
-                className="font-label type-label-md text-on-surface-variant hover:text-primary"
+                href="/players"
+                className="font-label type-label-md text-on-surface-variant rounded-[4px] underline-offset-4 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
-                National Rankings
+                Players
               </Link>
             </BreadcrumbLink>
           </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage className="font-label type-label-md text-on-surface">
+          <BreadcrumbSeparator className="text-outline" />
+          <BreadcrumbItem className="min-w-0">
+            <BreadcrumbPage className="font-label type-label-md text-on-surface truncate">
               {profileData.player.fullName}
             </BreadcrumbPage>
           </BreadcrumbItem>
@@ -75,6 +137,8 @@ async function PlayerProfileContent({
       />
 
       <RecentImportedGamesSection recentGames={profileData.recentGames} />
+
+      {profileData.isSampleData ? <SampleProfileDataNotice /> : null}
     </>
   );
 }
