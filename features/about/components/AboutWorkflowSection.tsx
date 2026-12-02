@@ -11,7 +11,6 @@ export function AboutWorkflowSection() {
     >
       <PageContainer>
         <div className="about-section-header">
-          <span className="about-section-kicker">02 · How It Works</span>
           <h2 id="about-workflow-heading" className="about-section-heading">
             From your first move to the national ladder.
           </h2>
@@ -22,52 +21,57 @@ export function AboutWorkflowSection() {
           </p>
         </div>
 
-        <ol className="about-workflow-grid">
-          {ABOUT_WORKFLOW_STEPS.map((workflowStep) => (
-            <li key={workflowStep.stepNumber} className="about-workflow-item">
-              <article className="about-workflow-card">
-                <header className="about-workflow-card-header">
-                  <div className="about-workflow-meta-row">
-                    <span className="about-workflow-step-number">
-                      {workflowStep.stepNumber}
-                    </span>
-                    <span className="about-workflow-coordinate">
-                      {workflowStep.coordinateLabel}
-                    </span>
-                  </div>
-                  <h3 className="about-workflow-card-title">
-                    {workflowStep.title}
-                  </h3>
-                </header>
-
-                <p className="about-workflow-card-description">
-                  {workflowStep.description}
-                </p>
-
-                <footer className="about-workflow-card-footer">
-                  {workflowStep.verificationCodePreview ? (
-                    <div
-                      className="about-verification-code-preview"
-                      aria-label="Example verification code format CHESS232-8K4M2P"
-                    >
-                      <span className="about-verification-code-token">
-                        {workflowStep.verificationCodePreview}
+        <div className="about-workflow-stage">
+          <ol role="list" className="about-workflow-grid">
+            {ABOUT_WORKFLOW_STEPS.map((workflowStep) => (
+              <li key={workflowStep.stepNumber} className="about-workflow-item">
+                <article className="about-workflow-card">
+                  <header className="about-workflow-card-header">
+                    <div className="about-workflow-meta-row" aria-hidden="true">
+                      <span className="about-workflow-step-number">
+                        {workflowStep.stepNumber}
                       </span>
-                      <span className="about-verification-code-status">
-                        <CheckCircle2 className="size-3.5" aria-hidden="true" />
-                        <span>Verified</span>
+                      <span className="about-workflow-coordinate">
+                        {workflowStep.coordinateLabel}
                       </span>
                     </div>
-                  ) : (
-                    <span className="about-workflow-card-badge">
-                      {workflowStep.badgeLabel}
-                    </span>
-                  )}
-                </footer>
-              </article>
-            </li>
-          ))}
-        </ol>
+                    <h3 className="about-workflow-card-title">
+                      {workflowStep.title}
+                    </h3>
+                  </header>
+
+                  <p className="about-workflow-card-description">
+                    {workflowStep.description}
+                  </p>
+
+                  <footer className="about-workflow-card-footer">
+                    {workflowStep.verificationCodePreview ? (
+                      <div className="about-verification-code-preview">
+                        <span className="sr-only">
+                          Example verification code:{" "}
+                        </span>
+                        <code className="about-verification-code-token">
+                          {workflowStep.verificationCodePreview}
+                        </code>
+                        <span className="about-verification-code-status">
+                          <CheckCircle2
+                            className="size-3.5 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span>Verified</span>
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="about-workflow-card-badge">
+                        {workflowStep.badgeLabel}
+                      </span>
+                    )}
+                  </footer>
+                </article>
+              </li>
+            ))}
+          </ol>
+        </div>
       </PageContainer>
     </section>
   );
