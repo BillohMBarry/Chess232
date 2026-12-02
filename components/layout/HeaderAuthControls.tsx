@@ -1,5 +1,6 @@
-import { Show, UserButton } from "@clerk/nextjs";
+import { Show } from "@clerk/nextjs";
 import Link from "next/link";
+import { HeaderAccountMenu } from "@/components/layout/HeaderAccountMenu";
 import { Button } from "@/components/ui/button";
 import { isClerkServerConfigured } from "@/lib/config/environment";
 
@@ -49,13 +50,7 @@ export async function HeaderAuthControls() {
         >
           <Link href="/join">Verify handle</Link>
         </Button>
-        <UserButton
-          appearance={{
-            elements: {
-              avatarBox: "size-9 border border-outline-variant",
-            },
-          }}
-        />
+        <HeaderAccountMenu />
       </Show>
     </>
   );
