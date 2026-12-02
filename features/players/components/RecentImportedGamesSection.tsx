@@ -38,7 +38,7 @@ function GameResultPill({ gameResult }: { gameResult: ChessGameResult }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center px-2 py-0.5 rounded-[4px] font-label type-label-sm",
+        "inline-flex min-w-[3.25rem] items-center justify-center px-2 py-0.5 rounded-[4px] font-label type-label-sm",
         toneClasses[gameResult]
       )}
     >
@@ -52,7 +52,7 @@ export function RecentImportedGamesSection({
 }: RecentImportedGamesSectionProperties) {
   return (
     <section className="flex flex-col gap-3 md:gap-4">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-x-4 gap-y-0.5">
         <h2 className="font-headline type-headline-sm md:type-headline-md text-on-surface">
           Recent Imported Games
         </h2>
@@ -62,7 +62,7 @@ export function RecentImportedGamesSection({
       </div>
 
       {recentGames.length === 0 ? (
-        <Card className="bg-surface-container border border-outline-variant rounded-[8px] shadow-none p-8 text-center">
+        <Card className="bg-surface-container border border-outline-variant ring-0 rounded-[8px] shadow-none p-8 text-center">
           <p className="font-body type-body-sm text-on-surface-variant">
             No rated Rapid, Blitz, or Bullet games have been imported from the
             recent Chess.com archives yet.
@@ -75,7 +75,7 @@ export function RecentImportedGamesSection({
             tabIndex={0}
             role="region"
             aria-label="Recent imported Chess.com games"
-            className="hidden md:block bg-surface-container border border-outline-variant rounded-[8px] overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring"
+            className="hidden md:block bg-surface-container border border-outline-variant rounded-[8px] overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring scroll-mt-24"
           >
             <Table>
               <TableHeader className="bg-surface-container-high border-b border-outline-variant">
@@ -128,9 +128,11 @@ export function RecentImportedGamesSection({
                     <TableCell className="py-3.5 px-5">
                       <span className="font-mono type-mono-md text-on-surface">
                         {formatChesscomHandle(gameRecord.opponentUsername)}
-                        {gameRecord.opponentRating !== null
-                          ? ` (${formatRatingNumber(gameRecord.opponentRating)})`
-                          : ""}
+                        {gameRecord.opponentRating !== null ? (
+                          <span className="text-on-surface-variant">
+                            {` (${formatRatingNumber(gameRecord.opponentRating)})`}
+                          </span>
+                        ) : null}
                       </span>
                     </TableCell>
                     <TableCell className="py-3.5 px-5">
@@ -168,9 +170,12 @@ export function RecentImportedGamesSection({
                         href={gameRecord.chesscomGameUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-label type-label-md text-primary hover:text-secondary transition-colors duration-state-change"
+                        className="inline-flex items-center gap-1 rounded-[4px] font-label type-label-md text-primary hover:text-secondary hover:underline underline-offset-4 transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                       >
                         <span>View on Chess.com</span>
+                        <span className="sr-only">
+                          {` — game against ${formatChesscomHandle(gameRecord.opponentUsername)} (opens in a new tab)`}
+                        </span>
                         <ExternalLink className="size-3.5" aria-hidden="true" />
                       </a>
                     </TableCell>
@@ -187,10 +192,17 @@ export function RecentImportedGamesSection({
                 key={gameRecord.gameId}
                 className="bg-surface-container border border-outline-variant rounded-[8px] p-3.5 flex items-center justify-between gap-3"
               >
-                <div className="min-w-0">
-                  <span className="font-mono type-mono-sm font-semibold text-on-surface block truncate">
-                    {formatChesscomHandle(gameRecord.opponentUsername)}
-                  </span>
+                <div className="min-w-0 flex flex-col gap-0.5">
+                  <div className="flex items-baseline gap-1 min-w-0">
+                    <span className="font-mono type-mono-sm font-semibold text-on-surface truncate">
+                      {formatChesscomHandle(gameRecord.opponentUsername)}
+                    </span>
+                    {gameRecord.opponentRating !== null ? (
+                      <span className="font-mono type-mono-sm text-on-surface-variant shrink-0">
+                        ({formatRatingNumber(gameRecord.opponentRating)})
+                      </span>
+                    ) : null}
+                  </div>
                   <span className="font-body type-body-sm text-on-surface-variant">
                     {TIME_CONTROL_LABELS[gameRecord.timeControl]} ·{" "}
                     {formatGameDateLabel(gameRecord.playedAt)}
@@ -219,9 +231,13 @@ export function RecentImportedGamesSection({
                     href={gameRecord.chesscomGameUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-label type-label-sm text-primary"
+                    className="-my-1.5 -mr-1.5 inline-flex items-center gap-1 rounded-[4px] px-1.5 py-1.5 font-label type-label-sm text-primary hover:text-secondary hover:underline underline-offset-4 transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
-                    Chess.com →
+                    <span>View game</span>
+                    <span className="sr-only">
+                      {` against ${formatChesscomHandle(gameRecord.opponentUsername)} on Chess.com (opens in a new tab)`}
+                    </span>
+                    <ExternalLink className="size-3.5" aria-hidden="true" />
                   </a>
                 </div>
               </div>
