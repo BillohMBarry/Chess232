@@ -2,6 +2,10 @@ import "server-only";
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { isSupabasePublicConfigured } from "@/lib/config/environment";
+import {
+  PUBLIC_SUPABASE_REQUEST_TIMEOUT_MILLISECONDS,
+  createTimeoutAwareSupabaseFetch,
+} from "@/lib/supabase/fetchWithTimeout";
 
 export function createPublicSupabaseServerClient(): SupabaseClient | null {
   if (!isSupabasePublicConfigured()) {
@@ -17,6 +21,11 @@ export function createPublicSupabaseServerClient(): SupabaseClient | null {
       persistSession: false,
       autoRefreshToken: false,
       detectSessionInUrl: false,
+    },
+    global: {
+      fetch: createTimeoutAwareSupabaseFetch(
+        PUBLIC_SUPABASE_REQUEST_TIMEOUT_MILLISECONDS
+      ),
     },
   });
 }

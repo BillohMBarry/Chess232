@@ -50,30 +50,47 @@ function mapViewRowToLeaderboardEntry(row: LeaderboardViewRow): LeaderboardEntry
   };
 }
 
+const DEGRADED_LEADERBOARD_CACHE_LIFE = {
+  stale: 30,
+  revalidate: 10,
+  expire: 300,
+} as const;
+
 export async function getFeaturedLeaderboardByTimeControl(
   timeControl: ChessTimeControl,
   limitCount = 5
 ): Promise<{ entries: LeaderboardEntry[]; isSampleData: boolean }> {
   "use cache";
-  cacheLife("minutes");
   cacheTag("leaderboard");
 
   const supabasePublicClient = createPublicSupabaseServerClient();
   if (!supabasePublicClient) {
+    cacheLife("minutes");
     return {
       entries: getSampleFeaturedLeaderboard(timeControl, limitCount),
       isSampleData: true,
     };
   }
 
-  const { data: leaderboardRows } = await supabasePublicClient
-    .from("national_leaderboard_view")
-    .select(
-      "player_id, national_rank, full_name, chesscom_username, chesscom_display_username, city, region_type, avatar_url, chesscom_title, time_control, current_rating, rating_change_7d, total_games_count, win_percentage"
-    )
-    .eq("time_control", timeControl)
-    .order("national_rank", { ascending: true })
-    .limit(limitCount);
+  const { data: leaderboardRows, error: featuredLeaderboardError } =
+    await supabasePublicClient
+      .from("national_leaderboard_view")
+      .select(
+        "player_id, national_rank, full_name, chesscom_username, chesscom_display_username, city, region_type, avatar_url, chesscom_title, time_control, current_rating, rating_change_7d, total_games_count, win_percentage"
+      )
+      .eq("time_control", timeControl)
+      .order("national_rank", { ascending: true })
+      .limit(limitCount);
+
+  if (featuredLeaderboardError) {
+    console.warn(
+      `[getFeaturedLeaderboardByTimeControl] Supabase query failed for "${timeControl}":`,
+      featuredLeaderboardError.message
+    );
+    cacheLife(DEGRADED_LEADERBOARD_CACHE_LIFE);
+  } else {
+    cacheLife("minutes");
+  }
 
   return {
     entries: ((leaderboardRows ?? []) as LeaderboardViewRow[]).map(
@@ -87,11 +104,11 @@ export async function getPaginatedLeaderboard(
   filters: LeaderboardQueryFilters
 ): Promise<PaginatedLeaderboardResult> {
   "use cache";
-  cacheLife("minutes");
   cacheTag("leaderboard");
 
   const supabasePublicClient = createPublicSupabaseServerClient();
   if (!supabasePublicClient) {
+    cacheLife("minutes");
     return getSamplePaginatedLeaderboard(filters);
   }
 
@@ -152,6 +169,22 @@ export async function getPaginatedLeaderboard(
       .limit(1)
       .maybeSingle(),
   ]);
+
+  const queryErrors = [
+    rowsResult.error,
+    totalVerifiedResult.error,
+    latestSyncResult.error,
+  ].filter((queryError) => queryError !== null && queryError !== undefined);
+
+  if (queryErrors.length > 0) {
+    console.warn(
+      "[getPaginatedLeaderboard] Supabase query failed; serving degraded leaderboard with short revalidation:",
+      queryErrors.map((queryError) => queryError.message).join("; ")
+    );
+    cacheLife(DEGRADED_LEADERBOARD_CACHE_LIFE);
+  } else {
+    cacheLife("minutes");
+  }
 
   const totalFilteredCount = rowsResult.count ?? 0;
   const totalPages = Math.max(

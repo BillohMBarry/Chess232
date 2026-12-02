@@ -2,6 +2,10 @@ import "server-only";
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { isSupabaseAdminConfigured } from "@/lib/config/environment";
+import {
+  ADMIN_SUPABASE_REQUEST_TIMEOUT_MILLISECONDS,
+  createTimeoutAwareSupabaseFetch,
+} from "@/lib/supabase/fetchWithTimeout";
 
 export function createAdminSupabaseServerClient(): SupabaseClient {
   if (!isSupabaseAdminConfigured()) {
@@ -18,6 +22,11 @@ export function createAdminSupabaseServerClient(): SupabaseClient {
       persistSession: false,
       autoRefreshToken: false,
       detectSessionInUrl: false,
+    },
+    global: {
+      fetch: createTimeoutAwareSupabaseFetch(
+        ADMIN_SUPABASE_REQUEST_TIMEOUT_MILLISECONDS
+      ),
     },
   });
 }

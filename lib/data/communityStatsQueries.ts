@@ -5,13 +5,19 @@ import { createPublicSupabaseServerClient } from "@/lib/supabase/publicServerCli
 import { getSampleCommunityStatistics } from "@/lib/data/sampleCommunityData";
 import type { CommunityStatisticsSummary } from "@/types/leaderboard";
 
+const DEGRADED_COMMUNITY_STATS_CACHE_LIFE = {
+  stale: 30,
+  revalidate: 10,
+  expire: 300,
+} as const;
+
 export async function getCommunityStatistics(): Promise<CommunityStatisticsSummary> {
   "use cache";
-  cacheLife("minutes");
   cacheTag("community-stats");
 
   const supabasePublicClient = createPublicSupabaseServerClient();
   if (!supabasePublicClient) {
+    cacheLife("minutes");
     return getSampleCommunityStatistics();
   }
 
@@ -44,6 +50,23 @@ export async function getCommunityStatistics(): Promise<CommunityStatisticsSumma
       .maybeSingle(),
   ]);
 
+  const queryErrors = [
+    verifiedPlayersResult.error,
+    topRapidLeaderResult.error,
+    ratingAggregatesResult.error,
+    latestSyncLogResult.error,
+  ].filter((queryError) => queryError !== null && queryError !== undefined);
+
+  if (queryErrors.length > 0) {
+    console.warn(
+      "[getCommunityStatistics] Supabase query failed; serving degraded statistics with short revalidation:",
+      queryErrors.map((queryError) => queryError.message).join("; ")
+    );
+    cacheLife(DEGRADED_COMMUNITY_STATS_CACHE_LIFE);
+  } else {
+    cacheLife("minutes");
+  }
+
   const registeredPlayersCount = verifiedPlayersResult.count ?? 0;
 
   let totalGamesTrackedCount = 0;
@@ -70,21 +93,32 @@ export async function getCommunityStatistics(): Promise<CommunityStatisticsSumma
 
 export async function getLatestSyncTimestamp(): Promise<string | null> {
   "use cache";
-  cacheLife("minutes");
   cacheTag("community-stats");
 
   const supabasePublicClient = createPublicSupabaseServerClient();
   if (!supabasePublicClient) {
+    cacheLife("minutes");
     return getSampleCommunityStatistics().lastSyncedAt;
   }
 
-  const { data: latestSyncRow } = await supabasePublicClient
-    .from("sync_logs")
-    .select("completed_at")
-    .in("run_status", ["success", "partial"])
-    .order("completed_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const { data: latestSyncRow, error: latestSyncError } =
+    await supabasePublicClient
+      .from("sync_logs")
+      .select("completed_at")
+      .in("run_status", ["success", "partial"])
+      .order("completed_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+  if (latestSyncError) {
+    console.warn(
+      "[getLatestSyncTimestamp] Supabase query failed; serving fallback timestamp with short revalidation:",
+      latestSyncError.message
+    );
+    cacheLife(DEGRADED_COMMUNITY_STATS_CACHE_LIFE);
+  } else {
+    cacheLife("minutes");
+  }
 
   return latestSyncRow?.completed_at ?? null;
 }

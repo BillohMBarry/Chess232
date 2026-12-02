@@ -32,28 +32,45 @@ function createEmptyTimeControlRating(
   };
 }
 
+const DEGRADED_PLAYER_PROFILE_CACHE_LIFE = {
+  stale: 30,
+  revalidate: 10,
+  expire: 300,
+} as const;
+
 export async function getPlayerProfileByUsername(
   requestedUsername: string
 ): Promise<PlayerProfileData | null> {
   "use cache";
   const normalizedUsername = requestedUsername.trim().toLowerCase().replace(/^@/, "");
-  cacheLife("minutes");
   cacheTag("leaderboard");
   cacheTag(`player:${normalizedUsername}`);
 
   const supabasePublicClient = createPublicSupabaseServerClient();
   if (!supabasePublicClient) {
+    cacheLife("minutes");
     return getSamplePlayerProfileByUsername(normalizedUsername);
   }
 
-  const { data: playerRow } = await supabasePublicClient
-    .from("players")
-    .select("*")
-    .eq("chesscom_username", normalizedUsername)
-    .eq("account_status", "verified")
-    .maybeSingle();
+  const { data: playerRow, error: playerLookupError } =
+    await supabasePublicClient
+      .from("players")
+      .select("*")
+      .eq("chesscom_username", normalizedUsername)
+      .eq("account_status", "verified")
+      .maybeSingle();
+
+  if (playerLookupError) {
+    console.warn(
+      `[getPlayerProfileByUsername] Supabase player lookup failed for "${normalizedUsername}":`,
+      playerLookupError.message
+    );
+    cacheLife(DEGRADED_PLAYER_PROFILE_CACHE_LIFE);
+    return null;
+  }
 
   if (!playerRow) {
+    cacheLife("minutes");
     return null;
   }
 
@@ -81,6 +98,23 @@ export async function getPlayerProfileByUsername(
         .order("played_at", { ascending: false })
         .limit(20),
     ]);
+
+  const detailQueryErrors = [
+    ratingsResult.error,
+    rankedRowsResult.error,
+    snapshotsResult.error,
+    recentGamesResult.error,
+  ].filter((queryError) => queryError !== null && queryError !== undefined);
+
+  if (detailQueryErrors.length > 0) {
+    console.warn(
+      `[getPlayerProfileByUsername] Supabase detail queries failed for "${normalizedUsername}":`,
+      detailQueryErrors.map((queryError) => queryError.message).join("; ")
+    );
+    cacheLife(DEGRADED_PLAYER_PROFILE_CACHE_LIFE);
+  } else {
+    cacheLife("minutes");
+  }
 
   const nationalRankByControl = new Map<ChessTimeControl, number>();
   for (const rankRow of rankedRowsResult.data ?? []) {
