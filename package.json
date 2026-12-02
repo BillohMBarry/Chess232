@@ -13,6 +13,7 @@
   "dependencies": {
     "@clerk/nextjs": "^7.10.10",
     "@supabase/supabase-js": "^2.119.2",
+    "@vercel/analytics": "^2.0.1",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "lucide-react": "^1.84.0",
