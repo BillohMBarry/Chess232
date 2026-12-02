@@ -21,8 +21,8 @@ export function PlayerProfileHeaderCard({
   player,
 }: PlayerProfileHeaderCardProperties) {
   return (
-    <Card className="bg-surface-container border border-outline-variant rounded-[8px] shadow-none p-5 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 md:gap-8">
-      <div className="flex flex-col sm:flex-row sm:items-center gap-4 md:gap-6">
+    <Card className="bg-surface-container border border-outline-variant ring-0 rounded-[8px] shadow-none p-5 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 md:gap-8">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-4 md:gap-6 min-w-0">
         <PlayerAvatar
           fullName={player.fullName}
           avatarUrl={player.avatarUrl}
@@ -30,7 +30,7 @@ export function PlayerProfileHeaderCard({
           highlightedBorder
         />
 
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 min-w-0">
           <div className="flex flex-wrap items-center gap-2.5 md:gap-3">
             <h1 className="font-headline type-headline-lg-mobile md:type-headline-lg text-on-surface leading-tight">
               {player.fullName}
@@ -44,23 +44,35 @@ export function PlayerProfileHeaderCard({
             </Badge>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-on-surface-variant">
+          <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-x-3 gap-y-1 text-on-surface-variant">
             <span className="font-mono type-mono-md text-on-surface">
               {formatChesscomHandle(player.chesscomDisplayUsername)}
             </span>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true" className="hidden lg:inline text-outline">
+              ·
+            </span>
             <span className="font-label type-label-md text-primary">
               Sierra Leone Chess Community Member
             </span>
-            <span aria-hidden="true" className="hidden sm:inline">
+            <span aria-hidden="true" className="hidden lg:inline text-outline">
               ·
             </span>
-            <span className="font-body type-body-sm">
-              {formatPlayerLocationLabel(player.city, player.regionType, "full")}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span className="font-body type-body-sm">
-              {formatJoinedMonthYear(player.chesscomJoinedAt ?? player.createdAt)}
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1 font-body type-body-sm">
+              <span>
+                {formatPlayerLocationLabel(
+                  player.city,
+                  player.regionType,
+                  "full"
+                )}
+              </span>
+              <span aria-hidden="true" className="text-outline">
+                ·
+              </span>
+              <span>
+                {formatJoinedMonthYear(
+                  player.chesscomJoinedAt ?? player.createdAt
+                )}
+              </span>
             </span>
           </div>
         </div>
@@ -70,7 +82,7 @@ export function PlayerProfileHeaderCard({
         <Button
           asChild
           variant="outline"
-          className="h-10 px-4 rounded-[6px] border-outline-variant bg-surface-container text-primary hover:bg-surface-container-high font-label type-label-md shadow-none"
+          className="h-10 px-4 rounded-[6px] border-outline-variant bg-surface-container text-primary hover:bg-surface-container-high hover:text-primary font-label type-label-md shadow-none"
         >
           <a
             href={player.chesscomProfileUrl}
@@ -79,6 +91,7 @@ export function PlayerProfileHeaderCard({
           >
             <ExternalLink className="size-4" aria-hidden="true" />
             <span>View on Chess.com</span>
+            <span className="sr-only"> (opens in a new tab)</span>
           </a>
         </Button>
         <span className="font-mono type-mono-sm text-on-surface-variant text-center md:text-right">
