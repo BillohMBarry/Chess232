@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import posthog from "posthog-js";
 import { AlertCircle, CheckCircle2, Loader2, RefreshCw } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -51,6 +52,9 @@ export function ManualSyncActionCard({
       setSyncFeedback({
         type: "success",
         text: `Synced @${chesscomDisplayUsername} successfully (${responsePayload.gamesImportedCount ?? 0} recent games processed).`,
+      });
+      posthog.capture("manual_sync_completed", {
+        games_imported_count: responsePayload.gamesImportedCount ?? 0,
       });
       router.refresh();
     } catch {

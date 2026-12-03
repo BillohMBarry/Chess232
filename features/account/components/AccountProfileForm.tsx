@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import posthog from "posthog-js";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -88,6 +89,9 @@ export function AccountProfileForm({ player }: AccountProfileFormProperties) {
       setStatusMessage({
         type: "success",
         text: "Your Chess232 profile details have been updated.",
+      });
+      posthog.capture("profile_updated", {
+        region_type: validationResult.data.regionType,
       });
       router.refresh();
     } catch {
