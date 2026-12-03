@@ -1,6 +1,9 @@
 import { auth } from "@clerk/nextjs/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
+import { SeverityNumber } from "@opentelemetry/api-logs";
+import { after } from "next/server";
+import { flushPostHogLogs, posthogLogger } from "@/instrumentation";
 import { isSupabaseAdminConfigured } from "@/lib/config/environment";
 import {
   buildCorsHeadersForRequest,
@@ -445,6 +448,19 @@ export async function POST(request: NextRequest) {
     revalidatePath("/");
     revalidatePath("/leaderboard");
     revalidatePath(`/players/${chesscomUsername}`);
+
+    posthogLogger?.emit({
+      body: "player verification completed",
+      severityNumber: SeverityNumber.INFO,
+      attributes: {
+        event: "player_verification_completed",
+        games_imported_count: gamesImportedCount,
+        initial_sync_completed: initialSyncCompleted,
+      },
+    });
+    after(async () => {
+      await flushPostHogLogs();
+    });
 
     return NextResponse.json(
       {

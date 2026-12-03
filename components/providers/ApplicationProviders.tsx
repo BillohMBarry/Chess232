@@ -1,5 +1,8 @@
-import { ClerkProvider } from "@clerk/nextjs";
-import type { ReactNode } from "react";
+"use client";
+
+import { ClerkProvider, useUser } from "@clerk/nextjs";
+import { useEffect, useRef, type ReactNode } from "react";
+import posthog from "posthog-js";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { isClerkClientConfigured } from "@/lib/config/environment";
 
@@ -19,6 +22,49 @@ const clerkEditorialAppearance = {
   },
 };
 
+function PostHogIdentitySync() {
+  const { isLoaded, user } = useUser();
+  const previousUserIdReference = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!isLoaded) {
+      return;
+    }
+
+    if (!user) {
+      if (previousUserIdReference.current) {
+        posthog.reset();
+        previousUserIdReference.current = null;
+      }
+      return;
+    }
+
+    if (previousUserIdReference.current === user.id) {
+      return;
+    }
+
+    if (previousUserIdReference.current) {
+      posthog.reset();
+    }
+
+    const personProperties: Record<string, string> = {};
+    if (user.primaryEmailAddress?.emailAddress) {
+      personProperties.email = user.primaryEmailAddress.emailAddress;
+    }
+    if (user.fullName) {
+      personProperties.name = user.fullName;
+    }
+    if (user.username) {
+      personProperties.username = user.username;
+    }
+
+    posthog.identify(user.id, personProperties);
+    previousUserIdReference.current = user.id;
+  }, [isLoaded, user]);
+
+  return null;
+}
+
 export function ApplicationProviders({
   children,
 }: ApplicationProvidersProperties) {
@@ -32,6 +78,7 @@ export function ApplicationProviders({
 
   return (
     <ClerkProvider appearance={clerkEditorialAppearance}>
+      <PostHogIdentitySync />
       {contentWithTooltipProvider}
     </ClerkProvider>
   );

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import posthog from "posthog-js";
 import { AlertCircle, ArrowRight, Loader2, LogIn } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -173,6 +174,7 @@ export function ProfileDetailsStep({
         maxAttempts?: number;
         nextVerifyAvailableAt?: string | null;
         lastObservedLocation?: string | null;
+        reusedExistingChallenge?: boolean;
         chesscomProfilePreview?: {
           username: string;
           profileUrl: string;
@@ -211,6 +213,11 @@ export function ProfileDetailsStep({
         regionType: validationResult.data.regionType,
         chesscomUsername: validationResult.data.chesscomUsername,
       };
+
+      posthog.capture("verification_challenge_started", {
+        region_type: validationResult.data.regionType,
+        reused_existing_challenge: responsePayload.reusedExistingChallenge ?? false,
+      });
 
       onChallengeStarted(
         {

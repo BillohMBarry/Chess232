@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import posthog from "posthog-js";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -36,6 +37,16 @@ export function LeaderboardFilterBar({
   const updateUrlFilterParameters = (
     parameterUpdates: Record<string, string | null>
   ) => {
+    const trackedFilterNames = ["timeControl", "location", "ratingRange", "sort"];
+    for (const [filterName, filterValue] of Object.entries(parameterUpdates)) {
+      if (trackedFilterNames.includes(filterName) && filterValue) {
+        posthog.capture("leaderboard_filter_changed", {
+          filter_name: filterName,
+          filter_value: filterValue,
+        });
+      }
+    }
+
     const nextSearchParams = new URLSearchParams(currentSearchParams.toString());
 
     for (const [parameterName, parameterValue] of Object.entries(

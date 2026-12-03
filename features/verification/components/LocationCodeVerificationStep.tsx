@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import posthog from "posthog-js";
 import {
   AlertCircle,
   Check,
@@ -263,6 +264,10 @@ export function LocationCodeVerificationStep({
           setStatusLiveAnnouncement(
             "Chess.com account verified. Redirecting to your public profile."
           );
+          posthog.capture("account_verified", {
+            verification_trigger: triggerMode,
+            verification_attempts: responsePayload.attemptCount ?? attemptCount,
+          });
           router.push(
             responsePayload.redirectUrl ??
               `/players/${challenge.chesscomUsername}`
@@ -542,6 +547,7 @@ export function LocationCodeVerificationStep({
       }
 
       const fallbackServerNow = new Date().toISOString();
+      posthog.capture("verification_code_regenerated");
       onChallengeUpdated({
         challengeId: responsePayload.challengeId,
         verificationCode: responsePayload.verificationCode,
@@ -639,6 +645,7 @@ export function LocationCodeVerificationStep({
             onClick={() => {
               if (!isCodeExpired) {
                 void copyTextToClipboard(challenge.verificationCode);
+                posthog.capture("verification_code_copied");
               }
             }}
             className={`h-9 px-4 rounded-[6px] border-outline-variant bg-surface-container text-on-surface hover:bg-surface-container-high font-label type-label-md shadow-none ${
